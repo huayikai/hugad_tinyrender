@@ -1,0 +1,14 @@
+# IDE / Visual Studio
+.vs/
+*.user
+*.suo
+*.sln.docstates
+
+# Build outputs
+out/
+build/
+
+# Generated render outputs (keep model textures in obj/)
+tinyrenderer/framebuffer.tga
+tinyrenderer/lesson*.tga
+tinyrenderer/lessons/*/output/
