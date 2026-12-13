@@ -10,6 +10,17 @@ Mat4 orthographic(double left, double right, double bottom, double top,
     // 相机空间 x∈[left,right]、y∈[bottom,top] 映射到 [-1,1]；
     // z=-near 映射到 -1，z=-far 映射到 +1；clip.w 恒为 1。
     // 支持不对称范围，不要假设 left=-right 或 bottom=-top。
-    throw std::logic_error("TODO optional: orthographic");
+    Mat4 res{};
+    //对x和y的处理类似，平移到以0为中心，再进行变换
+    res[0][0] = 2 / (right - left);
+    res[0][3] = -(right + left) / (right - left);
+    res[1][1] = 2 / (top - bottom);
+    res[1][3] = -(top + bottom) / (top - bottom);
+    //对z处理和101里面的一样，在project_vertex中取反，所以这里取负
+    res[2][2] = -2 / (far_plane - near_plane);
+    res[2][3] = -(near_plane + far_plane) / (far_plane - near_plane);
+    res[3][3] = 1;
+
+    return res;
 }
 } // namespace lesson05
