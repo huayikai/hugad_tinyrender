@@ -1,0 +1,11 @@
+add_library(lesson08_scene STATIC scene.cpp ../lesson07/exercise.cpp)
+target_link_libraries(lesson08_scene PUBLIC lesson07_pipeline)
+target_include_directories(lesson08_scene PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
+target_compile_definitions(lesson08_scene PUBLIC LESSON08_DIR=u8"${CMAKE_CURRENT_SOURCE_DIR}/output")
+
+add_executable(lesson08_example examples/compare.cpp)
+add_executable(lesson08 runner.cpp exercise.cpp)
+add_executable(lesson08_bonus bonus.cpp handwritten.cpp exercise.cpp)
+foreach(target lesson08_example lesson08 lesson08_bonus)
+    target_link_libraries(${target} PRIVATE lesson08_scene)
+endforeach()
