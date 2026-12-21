@@ -1,0 +1,11 @@
+add_library(lesson09_scene STATIC scene.cpp ../lesson08/exercise.cpp
+    ../lesson05/handwritten.cpp ../lesson03/handwritten.cpp)
+target_link_libraries(lesson09_scene PUBLIC lesson08_scene)
+target_include_directories(lesson09_scene PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
+target_compile_definitions(lesson09_scene PRIVATE LESSON09_DIR=u8"${CMAKE_CURRENT_SOURCE_DIR}/output")
+add_executable(lesson09_example examples/views.cpp)
+add_executable(lesson09 runner.cpp exercise.cpp)
+add_executable(lesson09_bonus bonus.cpp handwritten.cpp exercise.cpp)
+foreach(target lesson09_example lesson09 lesson09_bonus)
+    target_link_libraries(${target} PRIVATE lesson09_scene)
+endforeach()

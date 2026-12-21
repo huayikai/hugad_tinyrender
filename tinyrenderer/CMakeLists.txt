@@ -54,3 +54,5 @@ add_subdirectory(lessons/lesson06)
 
 add_subdirectory(lessons/lesson07)
 add_subdirectory(lessons/lesson08)
+add_subdirectory(lessons/lesson09)
+add_subdirectory(lessons/lesson10)
