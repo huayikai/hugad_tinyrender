@@ -1,5 +1,7 @@
 # 第六课 · 齐次裁剪
 
+[课程目录](../README.md) · [讲解与思考题](review.md)　为什么三个顶点都在外面，三角形还可能可见？
+
 ## 先看一个消失的三角形
 
 在 Visual Studio 中保存根目录 CMakeLists.txt，等配置完成，选择 lesson06_example 运行。打开本目录 output 下的 before.tga 和 expected.tga。前者全黑，后者应当是一个上窄下宽的棋盘纹理梯形。示例用手算的四个点生成参考图，不依赖你的作业。
