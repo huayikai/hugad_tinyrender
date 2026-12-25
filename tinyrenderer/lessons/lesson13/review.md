@@ -1,6 +1,6 @@
 # 第 13 课 · MSAA 与 SSAA
 
-[课程目录](../README.md) · [实验入口](README.md) · [上一课](../lesson12/review.md) · [下一课](../lesson14/review.md)
+[课程目录](../README.md) · [实验入口](README.md) · [上一课](../lesson12/review.md) · [下一课](../lesson13A/review.md)
 
 > 四个点都被覆盖，为什么帆上的条纹颜色还会变？
 

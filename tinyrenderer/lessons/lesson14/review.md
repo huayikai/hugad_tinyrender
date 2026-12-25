@@ -1,6 +1,6 @@
 # 第 14 课 · 光线与球求交（预习）
 
-[课程目录](../README.md) · [实验入口](README.md) · [上一课](../lesson13/review.md)
+[课程目录](../README.md) · [实验入口](README.md) · [上一课](../lesson13C/review.md)
 
 > 光栅化从三角形出发，光线追踪为什么能从像素出发？
 
