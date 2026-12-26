@@ -63,3 +63,7 @@ add_subdirectory(lessons/lesson14)
 add_subdirectory(lessons/lesson13A)
 add_subdirectory(lessons/lesson13B)
 add_subdirectory(lessons/lesson13C)
+
+# 工程版也支持单独打开 renderer 目录构建。
+enable_testing()
+add_subdirectory(renderer)

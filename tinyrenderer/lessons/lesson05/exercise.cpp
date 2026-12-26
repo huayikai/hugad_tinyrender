@@ -32,7 +32,7 @@ Mat4 model_matrix(const vec3& offset, double angle_y, double uniform_scale)
         translation[i][3] = offset[i];
     }
 
-    //下面进行组合
+    // 矩阵左乘列向量，最右边先起作用。把平移写在最左边可避免位移也被缩放。
     return translation * spin * zooming;
 }
 
@@ -42,6 +42,7 @@ Mat4 look_at(const vec3& eye, const vec3& target, const vec3& up)
     // 输入：eye != target，up 非零且不与视线平行；均为有限数值。
     // 相机在原点、朝 -Z 看、+Y 朝上；eye 映射到 (0,0,0,1)，target 的相机 z 为负。
     // 变换只改变观察坐标，不改变世界中的相机/物体数据。
+    // 相机朝 −Z 看，所以相机的正 Z 轴 b 指向后方。重算 u 可去掉 up 中沿视线的分量。
     vec3 b = normalized(eye - target);
     vec3 right = normalized(cross(up , b));
     vec3 u = cross(b, right);
@@ -53,6 +54,7 @@ Mat4 look_at(const vec3& eye, const vec3& target, const vec3& up)
         res[2][i] = b[i];
     }
     res[3][3] = 1.0;
+    // 每一行实际计算 dot(轴, P − eye)，最后一列就是减去眼睛在该轴上的投影。
     res[0][3] = -(right * eye);
     res[1][3] = -(u * eye);
     res[2][3] = -(b * eye);
@@ -67,7 +69,7 @@ Mat4 perspective(double vertical_fov, double aspect, double near_plane, double f
     // 除以 w 后：近平面 z_ndc=-1，远平面 z_ndc=+1；x/y 的视锥边界映射到 ±1。
     // 函数只返回矩阵，不在这里做齐次除法或视口变换。
 
-    //这里就是101中说的矩阵，填进去即可
+    // 在 z = −1 的平面上，半高为 tan(fov/2)，半宽还要乘 aspect。
     Mat4 res{}; 
     double k = 1.0 / std::tan(vertical_fov / 2);
     res[0][0] = k / aspect;
@@ -88,7 +90,7 @@ bool project_vertex(const vec4& clip, int width, int height, ProjectedVertex& re
     // 不因 x/y 超出 NDC 范围而丢点；屏幕包围盒会与画布求交。
     // 不对整条 clip 向量归一化；vec4::xyz() 只取分量，不会自动除以 w。
 
-    //这里就是把[-1,1]的图像映射到 [0,width-1]/[0,height-1]，z不变
+    // 先检查 w 再做透视除法。所有检查通过前保持输出参数不变。
     if ((!(std::isfinite(clip.x) && std::isfinite(clip.y) && std::isfinite(clip.z) && std::isfinite(clip.w))) || clip.w <= epsilon)
         return false;
     vec3 p_ndc = clip.xyz() / clip.w;
@@ -97,6 +99,7 @@ bool project_vertex(const vec4& clip, int width, int height, ProjectedVertex& re
     vec3 screen;
     screen.x = (p_ndc.x + 1) * (width - 1) / 2;
     screen.y = (p_ndc.y + 1) * (height - 1) / 2;
+    // 近平面在 NDC 中是 −1。这里取反一次，让近处的缓存值更大，兼容第 3 课。
     screen.z = -p_ndc.z;
     double inv_w = 1 / clip.w;
     result.screen = screen;
@@ -110,6 +113,7 @@ vec3 perspective_weights(const vec3& screen_weights, const vec3& inverse_w)
     // 任务 E：由屏幕权重得到透视校正的属性权重，保持三个角点的对应关系。
     // 输入：权重非负、和为 1；inverse_w 为正有限数，分母大于 epsilon。
     // 输出：和为 1，三个 w 相同时与输入一致。不取整，不截断。
+    // 先分别乘 1/w，再除以三项之和。这个分母也是当前片元插值得到的 1/w。
     vec3 weights;
     weights.x = screen_weights.x * inverse_w.x;
     weights.y = screen_weights.y * inverse_w.y;
@@ -153,7 +157,7 @@ void fill_projected_triangle(TGAImage& image, DepthBuffer& depth,
     if (xmin > xmax || ymin > ymax)
         return;
 
-    //转换变成[3,2]
+    // 覆盖测试只用屏幕 xy，深度和属性稍后分别插值。
     lesson02::Triangle screen2 = lesson03::xy_triangle(screen);
     //遍历
     for (int x = xmin; x <= xmax; ++x)
@@ -167,7 +171,7 @@ void fill_projected_triangle(TGAImage& image, DepthBuffer& depth,
                 return;
             if (weights[0] >= -epsilon && weights[1] >= -epsilon && weights[2] >= -epsilon)
             {
-                //屏幕上的深度（因为只需要进行比较大小，不需要使用inv_w来进行计算）
+                // z_ndc 已含一次透视除法，在屏幕上是线性的。再用校正权重会重复修正。
                 double z = weights[0] * a.z + weights[1] * b.z + weights[2] * c.z;
 
                 //判断深度

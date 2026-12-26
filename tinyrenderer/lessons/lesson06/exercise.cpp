@@ -17,6 +17,7 @@ double margin(const vec4& p, Plane plane) {
 }
 // B 两端余量异号或仅一端为零。同步生成齐次位置和原始 UV。   
 Vertex crossing(const Vertex& a, const Vertex& b, double da, double db) {
+    // 解 (1−t)da + t·db = 0。交点仍在齐次空间，位置和属性沿原边使用同一个 t。
     double t = da / (da - db);
     vec4 res_vec = (1 - t) * a.p + t * b.p;
     vec2 res_uv = (1 - t) * a.uv + t * b.uv;
@@ -37,6 +38,7 @@ Polygon clip_plane(const Polygon& input, Plane plane) {
         double db = margin(end.p, plane);
         bool inside_start = da >= 0;
         bool inside_end = db >= 0;
+        // 跨界就输出交点，到达内部再输出终点。每条边只负责输出自己的终点。
         if (inside_end != inside_start)
             res.push_back(crossing(start, end, da, db));
         if (inside_end)
@@ -44,6 +46,7 @@ Polygon clip_plane(const Polygon& input, Plane plane) {
     }
     if (res.size() <= 2)
         return {};
+    // 端点恰在平面上时可能与交点重复。闭合多边形的首尾也算相邻。
     Polygon ans = {};
     for (const Vertex& v : res)
     {

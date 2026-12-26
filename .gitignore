@@ -12,3 +12,5 @@ build/
 tinyrenderer/framebuffer.tga
 tinyrenderer/lesson*.tga
 tinyrenderer/lessons/*/output/
+tinyrenderer/renderer/output/
+tinyraytracer/lessons/*/output/

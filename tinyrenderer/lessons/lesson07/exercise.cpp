@@ -5,6 +5,7 @@ namespace lesson07 {
 // 非均匀缩放后仍要垂直于表面。geometry.h 提供 invert_transpose()。
 // 注意 vec4 的最后一维，以及应该对哪几个分量做归一化。
 vec3 world_normal(const Mat4& model, const vec3& local) {
+    // 原切线 t 经 M 变换后，与 (M⁻¹)ᵀn 点乘仍等于 t·n。取 xyz 后再归一化。
     vec4 temp = { local.x, local.y, local.z, 0 };
     return normalized((model.invert_transpose() * temp).xyz());
 }
@@ -21,6 +22,7 @@ double lambert(const vec3& n, const vec3& L) {
 // C 三个世界空间单位法线分别计算漫反射，再对三个亮度插值。
 // 本课 weights 均为相对于原三角形、已做透视校正的权重。
 double gouraud(const Normals& normals, const vec3& weights, const vec3& L) {
+    // Gouraud 插值的是顶点处已截断的亮度，逐片元光照则先插值法线。
     vec3 light{};
     for (int i = 0; i < 3; ++i)
     {
@@ -36,6 +38,7 @@ vec3 fragment_normal(const Normals& normals, const vec3& weights) {
     {
         res = res + normals[i] * weights[i];
     }
+    // 单位法线混合后会变短，方向相反时甚至能完全抵消。
     if (norm(res) <= 1e-10)
         return {};
     else

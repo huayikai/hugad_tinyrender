@@ -12,12 +12,14 @@ struct point2D
 
 void draw(TGAImage& image, point2D start, point2D end , const TGAColor& color)
 {
+	// 重合端点只画一次，也避免下面两种斜率都出现 0/0。
 	if (start.x == end.x && start.y == end.y)
 	{
 		image.set(static_cast<int>(std::round(start.x)), static_cast<int>(std::round(start.y)), color);
 		return;
 	}
 	if (end.x < start.x) std::swap(start, end);
+	// 选变化较大的轴逐格走，另一轴每步最多变一个像素，陡线也能连起来。
 	if (std::abs(start.x - end.x) > std::abs(start.y - end.y))
 	{
 		double k = (start.y - end.y) / (start.x - end.x);
@@ -31,6 +33,7 @@ void draw(TGAImage& image, point2D start, point2D end , const TGAColor& color)
 	}
 	else
 	{
+		// 以 y 为主轴时重新排序，求的是 dx/dy，竖直线的这个比值正好为 0。
 		if (start.y > end.y) std::swap(start, end);
 		double k = (start.x - end.x) / (start.y - end.y);
 		int y0 = static_cast<int>(std::round(start.y));

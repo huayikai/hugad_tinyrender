@@ -32,6 +32,7 @@ vec3 derivative(const Points& p,double t) {
 }
 vec3 joinHandle(vec3 previous,vec3 joint) {
     // C 同阶、等参数跨度时，接点两侧的手柄向量必须同向等长。
+    // 新手柄是旧手柄关于接点的镜像，因而 new − joint = joint − previous。
     return 2*joint - previous;
 }
 }

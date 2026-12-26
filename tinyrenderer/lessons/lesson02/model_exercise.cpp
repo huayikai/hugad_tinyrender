@@ -39,8 +39,7 @@ void fill_model(const Model& model, TGAImage& image)
         const TGAColor color = rgb(60 + (face * 47) % 196,
                                    60 + (face * 83) % 196,
                                    60 + (face * 131) % 196);
-        // TODO 5：调用你在 exercise.cpp 中实现的 fill_triangle()。
-        // 使用 image、screen、color，将第一课的“连三条边”换成“填一个面”。
+        // 这里还没有深度测试。重叠处保留后画的面，改变遍历顺序就可能改变图像。
         fill_triangle(image, screen, color);
     }
 }

@@ -17,7 +17,7 @@ TGAColor sample_bilinear(const TGAImage& texture, const vec2& uv)
     double t = v * (height - 1);
     double a = s - std::floor(s);
     double b = t - std::floor(t);
-    //确定两个邻居的坐标
+    // a、b 是纹素格内的小数部分。边界处让相邻下标重合，四个权重的和仍为 1。
     int x0 = static_cast<int>(std::floor(s));
     int y0 = static_cast<int>(std::floor(t));
     int x1 = std::min(x0 + 1, texture.width() - 1);

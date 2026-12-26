@@ -27,6 +27,7 @@ void render_model(const Model& model, TGAImage& image, DepthBuffer& depth, bool 
             color = grayscale(face_intensity(world, light_to_source));
         else
             color = face_color(face);
+        // 即使背光面是纯黑，它仍然能遮住后方更亮的面。
         fill_triangle(image, depth, screen, color);
     }
 
@@ -40,6 +41,7 @@ double face_intensity(const Triangle3& world, const vec3& light_to_source)
     // light_to_source 保证非零，但不保证已归一化。返回值必须在 [0,1]。
     vec3 ba = { world[1].x - world[0].x , world[1].y - world[0].y  , world[1].z - world[0].z };
     vec3 ca = { world[2].x - world[0].x , world[2].y - world[0].y  , world[2].z - world[0].z };
+    // 叉积使用投影前的边向量。交换两条边会翻转法线和受光面。
     vec3 normal_line = cross(ba, ca);
     if (norm(normal_line) <= epsilon)
         return 0.0;

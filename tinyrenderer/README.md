@@ -1,5 +1,7 @@
 # Software rendering in 500 lines of bare C++
 
+**[按模块阅读工程版](renderer/README.md)** · [运行完整示例](renderer/app/main.cpp) · [TinyRayTracer 新项目](../tinyraytracer/README.md)
+
 **[中文课程目录与学习笔记](lessons/README.md)** · [从画线开始](lessons/lesson00.md) · [综合渲染复盘](lessons/lesson11/review.md) · [光线追踪预习](lessons/lesson14/review.md)
 
 The code itself is of little interest. Check the course notes:

@@ -7,10 +7,7 @@ point2D world_to_screen(const point3D& p, int width, int height)
 {
     point2D result;
 
-    // TODO 1：填写 result.x 和 result.y 的映射表达式。
-    // 保留浮点坐标，取整交给已有的 draw()。
-    // result.x = ...;
-    // result.y = ...;
+    // 两端是像素中心 0 和 width−1。先保留亚像素位置，等画线时再取整。
     result.x = (p.x + 1) * (width - 1) / 2;
     result.y = (p.y + 1) * (height - 1) / 2;
 
@@ -37,7 +34,7 @@ int main()
         std::cout << "B: " << screen_b.x << ", " << screen_b.y << '\n';
         std::cout << "C: " << screen_c.x << ", " << screen_c.y << '\n';
 
-        // TODO 2：调用三次 draw()，连接 A-B、B-C、C-A，颜色使用 white。
+        // 最后一条边回到 A 才能闭合，三条边共享同一组屏幕顶点。
 
         draw(image, screen_a, screen_b, white);
         draw(image, screen_b, screen_c, white);

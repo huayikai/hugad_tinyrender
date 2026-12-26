@@ -65,7 +65,7 @@ void fill_textured_triangle(TGAImage& image, DepthBuffer& depth,
     if (xmin > xmax || ymin > ymax)
         return;
 
-    //转换变成[3,2]
+    // 二维位置决定覆盖和权重，三个 z 仍留在 screen 中供深度插值。
     lesson02::Triangle screen2 = lesson03::xy_triangle(screen);
     //遍历
     for (int x = xmin; x <= xmax; ++ x)
@@ -83,6 +83,7 @@ void fill_textured_triangle(TGAImage& image, DepthBuffer& depth,
                 double z = lesson03::interpolate_depth(screen, weights);
                 if (!depth.test_and_set(x, y, z))
                     continue;
+                // 先拒绝被遮挡的片元，剩下的才插值 UV、读纹理。
                 TGAColor color = sampler(texture, interpolate_uv(uv, weights));
                 color = modulate(color, intensity);
                 image.set(x, y, color);
@@ -111,6 +112,7 @@ void render_textured_model(const Model& model, TGAImage& image, DepthBuffer& dep
         for (int corner = 0; corner < 3; ++corner)
         {
             triangle[corner] = model.vert(face, corner).xyz();
+            // 纹理接缝两侧可以共享同一个位置，但有不同的 UV。
             uv[corner] = model.uv(face, corner);
             screen[corner] = lesson03::world_to_screen(triangle[corner] , image.width() , image.height());
         }

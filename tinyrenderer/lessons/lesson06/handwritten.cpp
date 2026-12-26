@@ -9,6 +9,7 @@ bool visible_segment(Vertex& a, Vertex& b) {
         double da = margin(a.p, plane);
         double db = margin(b.p, plane);
         double delta = db - da;
+        // 用 da + t·delta ≥ 0 约束区间。正斜率抬高下界，负斜率压低上界。
         if (delta > 0)
         {
             t_min = std::max(t_min, -da / delta);
@@ -27,6 +28,7 @@ bool visible_segment(Vertex& a, Vertex& b) {
         if (t_max < t_min)
             return false;
     }
+    // 两个 t 都相对原线段。先保存原端点，避免用裁过的 a 再计算 b。
     Vertex start = a;
     Vertex end = b;
     a.p = (1 - t_min) * start.p + t_min * end.p;

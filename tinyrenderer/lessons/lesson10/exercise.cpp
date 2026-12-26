@@ -5,7 +5,7 @@ namespace lesson10 {
 // A 从中心 P 看采样点 Q。dz = Q.z - P.z，distance 是屏幕平面距离，严格为正。
 // 返回相对屏幕平面的有符号仰角（弧度）。近处为正，远处为负，等高为零。
 double elevation(double dz, double distance) {
-    // TODO A
+    // dz 和 distance 都用像素度量，才能直接把比值当作仰角的正切。
     return std::atan(dz / distance);
 }
 
@@ -13,7 +13,7 @@ double elevation(double dz, double distance) {
 // radius 是屏幕上的欧氏半径，包含边界。越界停止，背景跳过，空集合返回 -pi/2。
 // 中心在图内且深度有限。注意所有候选都比中心远时，最大仰角依然是负数。
 double horizon(const DepthBuffer& z, int x, int y, Direction dir, int radius) {
-    // TODO B
+    // 对角线每前进一步走 √2 个像素。步数相同不代表搜索半径相同。
     bool flag = false;
     double xy_z = z.at(x, y);
     double max_angle = -pi / 2;
@@ -44,7 +44,7 @@ double horizon(const DepthBuffer& z, int x, int y, Direction dir, int radius) {
 // 先逐轴截断，再对四轴取平均。返回可见度，1 表示完全开阔。
 // 背景或 radius <= 0 返回 1。试想一张倾斜平面上的两个角会怎样抵消。
 double accessibility(const DepthBuffer& z, int x, int y, int radius) {
-    // TODO C
+    // 平面倾斜时一侧为正角，另一侧为负角。两侧相加后再截断可避免把斜面压暗。
     if (!inside(z, x, y) || radius <= 0 || !std::isfinite(z.at(x, y)))
         return 1.0;
     double tot = 0.0;
@@ -60,7 +60,7 @@ double accessibility(const DepthBuffer& z, int x, int y, int radius) {
 // D 环境光占 40%，直接漫反射占 60%。两个输入均在 [0,1]。
 // 仅环境光受可见度影响。返回线性亮度。
 double lighting(double diffuse, double access) {
-    // TODO D
+    // 遮蔽因子作用于环境项，直接光是否被挡由光源方向的可见性决定。
     return access * 0.4 + 0.6 * diffuse;
 }
 }

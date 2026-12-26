@@ -5,7 +5,7 @@ namespace lesson08 {
 // RGB 分别编码 x、y、z，0 对应 -1，255 对应 +1。注意 TGAColor 的存储顺序。
 // 这里的数值表示方向，不做伽马校正。128 解码后略大于 0。
 vec3 decode(const TGAColor& c) {
-    // TODO A
+    // 读取顺序是 BGR，所以第 i 个法线分量来自通道 2−i。
     vec3 res{};
     for (int i = 0; i < 3; ++i)
     {
@@ -21,7 +21,7 @@ vec3 decode(const TGAColor& c) {
 // 自行解这个二元方程组。UV 行列式绝对值 <= 1e-10 时返回 {}。
 // 其余情况 valid=true。负行列式是合法的，保留符号和偏导长度。
 Basis derivatives(const Positions& p, const TriangleUV& uv) {
-    // TODO B
+    // 这里两条空间边和 UV 差都从角点指向 0，左右两侧同时反号，解不变。
     vec3 E1 = p[0] - p[1];
     vec3 E2 = p[0] - p[2];
     double u1 = uv[0][0] - uv[1][0];
@@ -44,6 +44,7 @@ Basis derivatives(const Positions& p, const TriangleUV& uv) {
     E[1][0] = E2.x;
     E[1][1] = E2.y;
     E[1][2] = E2.z;
+    // 同一个 2×2 系数矩阵同时作用于 x、y、z 三列，每行对应一个偏导。
     mat<2, 3> D = delta_uv.invert() * E;
     for (int i = 0; i < 3; ++i)
     {
@@ -59,7 +60,7 @@ Basis derivatives(const Positions& p, const TriangleUV& uv) {
 // 容差 1e-10。n 太短返回零向量。basis 无效、投影太短、无法判断
 // B 的方向（单位候选 B 与 dv 的点积绝对值太小）或 local 太短时返回 N。
 vec3 to_world(const Basis& basis, const vec3& n, const vec3& local) {
-    // TODO C
+    // 插值法线逐像素变化，先从 du 中去掉沿 N 的分量，得到当前切平面内的 T。
     vec3 res{};
     if (norm(n) <= 1e-10)
         return res;
@@ -70,6 +71,7 @@ vec3 to_world(const Basis& basis, const vec3& n, const vec3& local) {
     if (norm(T) <= 1e-10)
         return N;
     T = normalized(T);
+    // 镜像 UV 会改变基的手性。用 dv 判断副切线该朝哪边，不能只依赖叉积。
     vec3 B = cross(N, T);
     if (std::abs(B * basis.dv) <= 1e-10)
         return N;
@@ -87,7 +89,7 @@ vec3 to_world(const Basis& basis, const vec3& n, const vec3& local) {
 // 接入 A、C 和第 7 课的 lambert，亮度仍为 0.1 + 0.9 * 漫反射。
 // 用 lesson04::modulate 返回最终颜色。保留中间的可选挑战接口。
 TGAColor shade(const TGAImage& diffuse, const TGAImage& map, const vec2& uv, const Basis& basis, const vec3& n, const vec3& L, Strength adjust, double scale) {
-    vec3 local{}; // TODO D1 替换为解码后的贴图法线
+    vec3 local{}; // 强度调节在切线空间进行，转到世界空间后才与 L 点乘。
     TGAColor uv_color = lesson04::sample_nearest(map, uv);
     local = decode(uv_color);
     if (adjust) local = adjust(local, scale);

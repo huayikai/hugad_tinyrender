@@ -1,12 +1,11 @@
 #include "rasterizer.h"
 
-// 本课讲解在对话中进行。先完成 TODO 1、2，再完成 TODO 3、4。
-// 每一处 throw 都是占位提示，完成该处后应删除或替换。
+// 屏幕坐标保留小数。先求有向面积比，再对像素中心做覆盖测试。
 namespace lesson02
 {
 double edge(const vec2& a, const vec2& b, const vec2& p)
 {
-    // TODO 1：返回二维向量 AB 与 AP 的叉积标量。
+    // 符号区分 P 在有向边 AB 的哪一侧，绝对值是三角形 ABP 面积的两倍。
     // 约定 E(A,B,P) = (Bx-Ax)*(Py-Ay) - (By-Ay)*(Px-Ax)。
     vec2 ab = { b.x - a.x , b.y - a.y };
     vec2 ap = { p.x - a.x , p.y - a.y };
@@ -19,10 +18,8 @@ bool barycentric(const Triangle& triangle, const vec2& p, vec3& weights)
     const vec2& b = triangle[1];
     const vec2& c = triangle[2];
 
-    // TODO 2：计算面积分母 E(A,B,C)。若其绝对值 <= epsilon，返回 false。
-    // 非退化时，三个权重分别为：
-    // E(B,C,P)/E(A,B,C)、E(C,A,P)/E(A,B,C)、E(A,B,P)/E(A,B,C)。
-    // 写入 weights.x/y/z，然后返回 true。
+    // A 的权重对应对边 BC。反转绕序时分子分母同时变号，不能只对分母取绝对值。
+    // 返回 true 只说明三角形非退化。点是否在内部还要看权重的符号。
     double Eabc = edge(a, b, c);
     if (std::abs(Eabc) <= epsilon)
         return false;
@@ -34,10 +31,7 @@ bool barycentric(const Triangle& triangle, const vec2& p, vec3& weights)
 
 void fill_triangle(TGAImage& image, const Triangle& triangle, const TGAColor& color)
 {
-    // TODO 3：根据三个顶点得到整数包围盒，限制到画布有效下标内。
-    // 保守边界：最小坐标 floor，最大坐标 ceil，然后分别与 0、宽高-1 比较。
-    // 可用 std::min({a,b,c})、std::max({a,b,c})、std::floor、std::ceil。
-    // 若相交后的 xmin > xmax 或 ymin > ymax，直接 return。
+    // 向外取整后再与画布求交。部分顶点在屏幕外时，三角形仍可能覆盖画布。
     vec2 a = triangle[0];
     vec2 b = triangle[1];
     vec2 c = triangle[2];
@@ -52,7 +46,7 @@ void fill_triangle(TGAImage& image, const Triangle& triangle, const TGAColor& co
     if (xmin > xmax || ymin > ymax)
         return;
 
-    // TODO 4：遍历包围盒，用 barycentric() 判断采样点是否在三角形内部。
+    // 包围盒只缩小搜索范围，最后由三个权重判断覆盖。
     // 本课将整数坐标 (x,y) 约定为像素中心，使用 double(x)、double(y)。
     // 不额外加 0.5，也不要对模型投影坐标提前取整。
     // 退化时可直接结束本次 fill_triangle 调用。

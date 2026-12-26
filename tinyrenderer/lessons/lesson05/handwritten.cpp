@@ -16,7 +16,8 @@ Mat4 orthographic(double left, double right, double bottom, double top,
     res[0][3] = -(right + left) / (right - left);
     res[1][1] = 2 / (top - bottom);
     res[1][3] = -(top + bottom) / (top - bottom);
-    //对z处理和101里面的一样，在project_vertex中取反，所以这里取负
+    // 相机 z 从 −near 减到 −far，NDC 却从 −1 增到 +1，因此斜率为负。
+    // 后续 project_vertex 的取反只为匹配深度缓存的大小约定。
     res[2][2] = -2 / (far_plane - near_plane);
     res[2][3] = -(near_plane + far_plane) / (far_plane - near_plane);
     res[3][3] = 1;

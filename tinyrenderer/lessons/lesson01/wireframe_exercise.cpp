@@ -6,7 +6,7 @@
 
 vec4 read_face_vertex(const Model& model, int iface, int corner)
 {
-    // TODO 1：使用 Model 的双参数 vert() 接口返回顶点位置。
+    // OBJ 的面角有各自的位置下标。加载器已经把文件中的编号换成从 0 开始。
     // iface 范围 [0,nfaces())，corner 范围 [0,3)。
     // 直接返回 vec4；不要再次做索引减 1。
     if (corner < 0 || corner >= 3)
@@ -29,9 +29,7 @@ void draw_model_wireframe(const Model& model, TGAImage& image)
         {
             const vec4 vertex = read_face_vertex(model, iface, corner);
 
-            // TODO 2：取 vertex.x/y/z 构造 point3D，调用 world_to_screen()。
-            // 使用 image.width()、image.height()，将结果存入 screen[corner]。
-            // world_to_screen() 已在 wireframe_support.h 中提供。
+            // 此处是模型空间的位置，w = 1。这里的简单投影可以直接取 xyz。
             point3D p = {vertex.x , vertex.y , vertex.z };
             point2D result = world_to_screen(p, image.width(), image.height());
             screen[corner] = result;
@@ -39,8 +37,7 @@ void draw_model_wireframe(const Model& model, TGAImage& image)
 
         for (int edge = 0; edge < 3; ++edge)
         {
-            // TODO 3：调用 draw()，按 0->1、1->2、2->0 连接 screen 中的点。
-            // 下一点下标可用 (edge + 1) % 3，颜色使用 white。
+            // 对面内的角点下标取模，让最后一条边从 2 回到 0。
             draw(image, screen[edge], screen[(edge + 1) % 3], white);
         }
     }

@@ -5,7 +5,7 @@ namespace lesson10 {
 // 仅统计图内、深度有限、与中心深度差绝对值 <= threshold 的点。
 // threshold 非负，包含中心。对有效点的可见度等权平均，不修改输入。
 double smooth(const DepthBuffer& z, const std::vector<double>& access, int x, int y, double threshold) {
-    // TODO
+    // 先做边界检查，再比较深度，最后按邻居的全图坐标读取 AO，避免跨轮廓混色。
     if (!std::isfinite(z.at(x, y)))
         return 1.0;
     int count = 0;
@@ -25,6 +25,7 @@ double smooth(const DepthBuffer& z, const std::vector<double>& access, int x, in
             count += 1;
         }
     }
+    // 有限中心必定通过非负阈值检查，分母至少为 1。
     return tot / count;
 }
 }

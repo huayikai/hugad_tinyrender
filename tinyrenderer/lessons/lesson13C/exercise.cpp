@@ -129,6 +129,7 @@ Mesh loop(const Mesh& m) {
         }
     }
     // 半边编号映射到新增顶点编号。两侧共用同一下标，避免在共享边处断开。
+    // 旧顶点的位置可变，但下标仍是原来的 0…V−1。新边点从 V 起按首次遇到的顺序追加。
     std::vector<int> edgeVertex(halfedge.size(), -1);
     for (int i = 0; i < halfedge.size(); ++i)
     {
@@ -165,6 +166,7 @@ Mesh loop(const Mesh& m) {
         res.faces.push_back({ a,x,z });
         res.faces.push_back({ b,y,x });
         res.faces.push_back({ c,z,y });
+        // 三个角各占一个子面，最后一面只连接新边点，补上中央的三角形。
         res.faces.push_back({ x,y,z });
     }
     return res;

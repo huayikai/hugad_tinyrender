@@ -20,7 +20,7 @@ double box(vec3 p, vec3 center, vec3 halfSize) {
     d_in.z = std::max(halfSize.z - std::abs(g.z), 0.0);
     return norm(d_out) - std::min({d_in.x , d_in.y , d_in.z});
 }
-// C 输入为两个场在同一点的值，差集顺序为 A 减 B。
+// C 对同一点的场值做布尔运算。组合后符号仍能区分内外，绝对值未必是精确距离。
 double unite(double a, double b) { return std::min(a , b); }
 double intersect(double a, double b) { return std::max(a , b); }
 // B 取负后内外互换，切口的法线也随之反向。

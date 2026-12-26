@@ -5,7 +5,7 @@ namespace lesson03
 void DepthBuffer::clear()
 {
     // 任务 A1：把所有像素恢复为“尚未画过”。约定 z 越大越近。
-    // 可用 std::numeric_limits<double>::infinity() 表示无穷。
+    // 负深度也是合法值。清成负无穷可以让任意有限深度通过第一次测试。
     int total = width_ * height_;
     for (int i = 0; i < total; ++i)
     {
@@ -15,7 +15,7 @@ void DepthBuffer::clear()
 
 bool DepthBuffer::test_and_set(int x, int y, double z)
 {
-    // 任务 A2：使用类中的 width_ 和 values_ 完成索引、比较、更新。
+    // 行优先展开。向上移动一行要跨过 width_ 个元素。
     // 严格较近才写入并返回 true；否则保持原值，返回 false。
     double old_z = at(x, y);
     if (z > old_z)
@@ -72,7 +72,7 @@ void fill_triangle(TGAImage& image, DepthBuffer& depth, const Triangle3& triangl
             //如果在三角形内部
             if (weights.x >= -epsilon && weights.y >= -epsilon && weights.z >= -epsilon)
             {
-                // 判断深度
+                // 三角形相交时，每个采样点的前后顺序都可能不同，不能只比较面心。
                 double z = interpolate_depth(triangle, weights);
                 if (depth.test_and_set(x, y, z))
                 {
